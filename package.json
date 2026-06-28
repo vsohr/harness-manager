@@ -15,6 +15,7 @@
     "vitest": "^4.1.9"
   },
   "dependencies": {
+    "fastify": "^5.8.5",
     "yaml": "^2.9.0"
   }
 }
