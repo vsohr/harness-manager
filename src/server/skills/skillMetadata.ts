@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import matter from 'gray-matter';
+import { parse as parseYaml } from 'yaml';
 import type { MetadataStatus } from '../../shared/skillsContract';
 
 export interface SkillMetadata {
@@ -9,17 +9,33 @@ export interface SkillMetadata {
   status: MetadataStatus;
 }
 
+/** Leading `---\n … \n---` frontmatter block at the very start of the file. */
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/;
+
 /**
  * Read a skill's name/description from its SKILL.md frontmatter. Resilient:
  * malformed or missing frontmatter never throws — the directory basename is used
- * as a fallback name and the failure is reported via `status`.
+ * as a fallback name and the failure is reported via `status`. Uses eemeli `yaml`
+ * (the js-yaml advisory does not apply) with our own delimiter extraction.
  */
 export function readSkillMetadata(skillDir: string): SkillMetadata {
   const fallbackName = basename(skillDir);
-  let data: Record<string, unknown>;
+
+  let frontmatter: string | null;
   try {
     const raw = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
-    data = matter(raw).data as Record<string, unknown>;
+    frontmatter = FRONTMATTER.exec(raw)?.[1] ?? null;
+  } catch {
+    return { name: fallbackName, status: 'malformed' };
+  }
+  if (frontmatter === null) {
+    return { name: fallbackName, status: 'fallback-name' };
+  }
+
+  let data: Record<string, unknown>;
+  try {
+    const parsed: unknown = parseYaml(frontmatter);
+    data = parsed !== null && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
   } catch {
     return { name: fallbackName, status: 'malformed' };
   }
