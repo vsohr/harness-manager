@@ -1,0 +1,17 @@
+{
+  "name": "harness-manager",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only local web app to inventory agent skills across Claude, Codex, and Hermes",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
+  }
+}
