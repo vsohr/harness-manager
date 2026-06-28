@@ -16,17 +16,26 @@ UI re-render gate **PASSED** (Playwright, both themes + drawer/focus-trap + empt
 state, zero JS errors). Docs committed on `main` (a833a76). Build underway in worktree
 `worktrees/v0-skills` (branch `v0-skills`).
 
-## Execution log (v0 plan)
-- [x] **Task 1** — scaffold + frozen `skills.v1` contract (TDD red→green, tsc clean) — `ab79d23`
-- [ ] Task 2 — configurable harness skill roots
-- [ ] Task 3 — SKILL.md frontmatter parser (gray-matter)
-- [ ] Task 4 — recursive scanner + fixtures
-- [ ] Task 5 — identity collapse + breakdown
-- [ ] Task 6 — Fastify /api/skills
-- [ ] Task 7 — placeholder React seam (design target: docs/design/v0-skills-ui.html)
-- [ ] Task 8 — acceptance proof (read-only + breakdown integrity)
+## Execution log (v0 plan) — COMPLETE
+- [x] Task 1 — scaffold + frozen `skills.v1` contract
+- [x] Task 2 — configurable harness skill roots
+- [x] Task 3 — resilient SKILL.md frontmatter parser
+- [x] sec — dropped gray-matter → eemeli `yaml` (cleared js-yaml advisory; audit clean)
+- [x] Task 4 — recursive scanner + fixtures
+- [x] Task 5 — realpath identity collapse + breakdown + diagnostics
+- [x] checkpoint — cross-vendor read-pipeline review (Codex+Claude) → hardening (cycle guard, partition consistency, scan errors, BOM/whitespace)
+- [x] Task 6 — read-only Fastify /api/skills + /api/status
+- [x] Task 7 — placeholder React seam bound to skills.v1
+- [x] Task 8 — acceptance: read-only proof + breakdown integrity
 
-Stack resolved on install: vitest 4, typescript 6, @types/node 26.
+**Status: 35 tests green, tsc clean, 0 npm vulns.** Real-data smoke (live server):
+163 logical skills — claude 48 ≡ codex 48 (shared canonical), hermes 115 hermesOnly,
+4 DIVERGENT_NAME diagnostics. Stack: vitest 4, typescript 6, fastify 5, react 19, vite.
+
+## Next
+- Port the reviewed control-plane design (`docs/design/v0-skills-ui-mockup.html`) into
+  the React app (the placeholder is just a seam) — optionally its own review gate.
+- Optional pre-merge deep-review, then merge `v0-skills` → `main`.
 
 ## What this is
 A tool to view/manage/sync agent config (skills, MCP, plugins, agents, hooks,
