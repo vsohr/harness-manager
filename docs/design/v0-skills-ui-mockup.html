@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>harness-manager · skills inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0e11; --surface:#14181d; --surface-2:#1b212a; --border:#262d37;
+  --text:#e7ecf2; --text-dim:#94a1b0; --text-faint:#7d8b9a;
+  --claude:#e2a03f; --codex:#2dd4a7; --hermes:#8b7bf7; --shared:#cdd6e0;
+  --success:#3fb950; --warn:#d9a23b; --error:#e5534b; --info:#58a6ff;
+  --r-panel:6px; --r-chip:4px;
+  --font-display:'Space Grotesk',ui-sans-serif,system-ui,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --shadow:0 1px 0 rgba(255,255,255,.02) inset,0 8px 24px -12px rgba(0,0,0,.6);
+}
+[data-theme="light"]{
+  --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef1f4; --border:#dde2e8;
+  --text:#11161c; --text-dim:#4a5663; --text-faint:#5d6b78;
+  --claude:#b9791f; --codex:#0f9b78; --hermes:#6a55e0; --shared:#3b4654;
+  --success:#1a7f37; --warn:#9a6a00; --error:#c0392b; --info:#1f6feb;
+  --shadow:0 1px 0 rgba(0,0,0,.02) inset,0 10px 24px -16px rgba(20,30,50,.25);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:var(--font-display); font-size:15px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  background-image:
+    radial-gradient(120% 80% at 100% -10%, rgba(139,123,247,.06), transparent 60%),
+    radial-gradient(100% 60% at -10% 0%, rgba(45,212,167,.05), transparent 55%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='3' height='3'%3E%3Ccircle cx='1' cy='1' r='.5' fill='%23ffffff' opacity='.025'/%3E%3C/svg%3E");
+  min-height:100vh;
+}
+.mono{font-family:var(--font-mono)}
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px 96px}
+.topbar{display:flex; align-items:center; gap:16px; padding:18px 0 16px; border-bottom:1px solid var(--border); position:sticky; top:0; background:linear-gradient(var(--bg),var(--bg) 70%,transparent); z-index:5}
+.brand{display:flex; align-items:baseline; gap:10px}
+.brand b{font-weight:700; letter-spacing:-.02em; font-size:18px}
+.brand .ctx{font-family:var(--font-mono); font-size:12px; color:var(--text-faint)}
+.spacer{flex:1}
+.chip{display:inline-flex; align-items:center; gap:6px; height:26px; padding:0 10px; border:1px solid var(--border); border-radius:999px; font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); background:var(--surface)}
+.chip.lock{color:var(--success); border-color:color-mix(in srgb,var(--success) 40%,var(--border))}
+.chip.lock .dot{width:6px;height:6px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success)}
+.icon-btn{height:32px; width:32px; display:grid; place-items:center; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); border-radius:6px; cursor:pointer; font-size:14px}
+.icon-btn:hover{color:var(--text); border-color:var(--text-faint)}
+.icon-btn:focus-visible{outline:2px solid var(--info); outline-offset:2px}
+.gen{font-family:var(--font-mono); font-size:11px; color:var(--text-faint)}
+section{margin-top:28px}
+.eyebrow{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--text-faint); margin:0 0 12px}
+.overview{display:grid; grid-template-columns:1.05fr 1.55fr; gap:16px}
+@media(max-width:860px){.overview{grid-template-columns:1fr}}
+.panel{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-panel); box-shadow:var(--shadow)}
+.stats{display:flex; gap:0; padding:18px 4px}
+.stat{flex:1; padding:0 16px; border-right:1px solid var(--border)}
+.stat:last-child{border-right:0}
+.stat .n{font-size:30px; font-weight:600; letter-spacing:-.02em; line-height:1}
+.stat .l{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); margin-top:8px; display:flex; align-items:center; gap:6px}
+.swatch{width:9px;height:9px;border-radius:2px;display:inline-block}
+.c-claude{background:var(--claude)} .c-codex{background:var(--codex)} .c-hermes{background:var(--hermes)} .c-shared{background:var(--shared)}
+.setwrap{padding:18px}
+.sets{display:flex; align-items:stretch; gap:0; margin-bottom:18px}
+.set{flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:14px 16px}
+.set h4{margin:0 0 2px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:8px}
+.set .cnt{font-size:24px; font-weight:600; letter-spacing:-.02em}
+.set .sub{font-family:var(--font-mono); font-size:11px; color:var(--text-faint)}
+.set.canonical{border-left:3px solid var(--shared)}
+.set.hermes{border-left:3px solid var(--hermes)}
+.intersect{display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 14px; gap:4px}
+.intersect .op{font-family:var(--font-mono); font-size:13px; color:var(--text-faint)}
+.intersect .zero{font-size:20px; font-weight:600; color:var(--text-dim)}
+.intersect .disj{font-family:var(--font-mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--text-faint); text-align:center}
+.linkpair{display:inline-flex; align-items:center; gap:5px}
+.bar{display:flex; height:14px; border-radius:4px; overflow:hidden; border:1px solid var(--border)}
+.bar i{display:block; height:100%}
+.bar .b-shared{background:var(--shared)} .bar .b-hermes{background:var(--hermes)}
+.bar .b-canon{background:var(--claude)} .bar .b-other{background:var(--text-faint)}
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:10px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim)}
+.legend span{display:inline-flex; align-items:center; gap:6px}
+.roots{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+@media(max-width:860px){.roots{grid-template-columns:1fr}}
+.root{position:relative; background:var(--surface); border:1px solid var(--border); border-radius:var(--r-panel); padding:14px 16px}
+.root .top{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.dotc{width:8px;height:8px;border-radius:50%}
+.root .harness{font-weight:600; font-size:13px}
+.root .status{margin-left:auto; font-family:var(--font-mono); font-size:10.5px; color:var(--success); display:flex; align-items:center; gap:5px}
+.root .path{font-family:var(--font-mono); font-size:11px; color:var(--text-dim); word-break:break-all}
+.root .real{font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); margin-top:6px; word-break:break-all}
+.linkbadge{position:absolute; top:-9px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--shared); background:var(--surface-2); border:1px solid var(--border); padding:1px 8px; border-radius:999px; white-space:nowrap}
+.linked{outline:1px solid color-mix(in srgb,var(--shared) 28%,transparent); outline-offset:0}
+.toolbar{display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap}
+.search{flex:1; min-width:200px; display:flex; align-items:center; gap:8px; height:34px; padding:0 12px; background:var(--surface); border:1px solid var(--border); border-radius:6px}
+.search:focus-within{border-color:var(--info)}
+.search input{flex:1; background:transparent; border:0; outline:0; color:var(--text); font-family:var(--font-mono); font-size:12.5px}
+.search input::placeholder{color:var(--text-faint)}
+.filters{display:flex; gap:6px; flex-wrap:wrap}
+.fchip{height:30px; padding:0 12px; border:1px solid var(--border); background:var(--surface); color:var(--text-dim); border-radius:999px; font-family:var(--font-mono); font-size:11.5px; cursor:pointer}
+.fchip[aria-pressed="true"]{color:var(--text); background:var(--surface-2); border-color:var(--text-faint)}
+.fchip:focus-visible{outline:2px solid var(--info); outline-offset:2px}
+.fchip .b{margin-left:7px; color:var(--text-faint)}
+.tablewrap{background:var(--surface); border:1px solid var(--border); border-radius:var(--r-panel); overflow:hidden; box-shadow:var(--shadow)}
+table{width:100%; border-collapse:collapse}
+thead th{text-align:left; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--text-faint); font-weight:500; padding:11px 16px; border-bottom:1px solid var(--border); background:var(--surface-2)}
+tbody tr{border-bottom:1px solid var(--border); cursor:pointer; transition:background .14s ease}
+tbody tr:last-child{border-bottom:0}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:focus-visible{outline:2px solid var(--info); outline-offset:-2px}
+td{padding:12px 16px; vertical-align:middle}
+.skname{font-family:var(--font-mono); font-size:13px; font-weight:500; display:flex; align-items:center; gap:8px}
+.diagdot{width:7px;height:7px;border-radius:50%; background:var(--warn); box-shadow:0 0 7px var(--warn); flex:none}
+.desc{color:var(--text-dim); font-size:13px; max-width:46ch; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.desc.faint{color:var(--text-faint)}
+.badge{font-family:var(--font-mono); font-size:10.5px; padding:2px 8px; border-radius:var(--r-chip); border:1px solid var(--border); color:var(--text-dim); white-space:nowrap}
+.badge.lib-canonical{color:var(--shared); border-color:color-mix(in srgb,var(--shared) 30%,var(--border))}
+.badge.lib-hermes{color:var(--hermes); border-color:color-mix(in srgb,var(--hermes) 35%,var(--border))}
+.badge.part-shared{color:var(--shared)} .badge.part-hermesOnly{color:var(--hermes)} .badge.part-canonicalOnly{color:var(--claude)}
+.presence{display:inline-flex; align-items:center; gap:4px}
+.pind{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-family:var(--font-mono);font-size:11px;font-weight:600;border:1px solid var(--border); color:var(--text-faint)}
+.pind.on.claude{background:color-mix(in srgb,var(--claude) 18%,transparent); border-color:var(--claude); color:var(--claude)}
+.pind.on.codex{background:color-mix(in srgb,var(--codex) 18%,transparent); border-color:var(--codex); color:var(--codex)}
+.pind.on.hermes{background:color-mix(in srgb,var(--hermes) 18%,transparent); border-color:var(--hermes); color:var(--hermes)}
+.tie{width:8px;height:1px;background:var(--shared);opacity:.6}
+.srcn{font-family:var(--font-mono); font-size:11px; color:var(--text-faint)}
+.tnote{font-family:var(--font-mono); font-size:11px; color:var(--text-faint); padding:12px 16px; border-top:1px solid var(--border)}
+.estate{padding:34px 16px; text-align:center; color:var(--text-dim); font-family:var(--font-mono); font-size:12.5px}
+.estate button{margin-top:10px; background:var(--surface-2); border:1px solid var(--border); color:var(--text); border-radius:6px; padding:6px 12px; font-family:var(--font-mono); font-size:11.5px; cursor:pointer}
+.estate button:focus-visible{outline:2px solid var(--info); outline-offset:2px}
+.skel{height:13px; border-radius:4px; background:linear-gradient(90deg,var(--surface-2),var(--border),var(--surface-2)); background-size:200% 100%; animation:sh 1.2s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.diag summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; padding:12px 16px; font-family:var(--font-mono); font-size:12px; color:var(--text-dim)}
+.diag summary::-webkit-details-marker{display:none}
+.diag summary:focus-visible{outline:2px solid var(--info); outline-offset:-2px}
+.diag .cnt{color:var(--warn)}
+.diag ul{margin:0; padding:0 16px 14px 40px}
+.diag li{font-family:var(--font-mono); font-size:11.5px; color:var(--text-dim); padding:5px 0; border-top:1px solid var(--border)}
+.diag .code{color:var(--warn); margin-right:8px}
+.overlay{position:fixed; inset:0; background:rgba(4,6,9,.55); backdrop-filter:blur(2px); opacity:0; pointer-events:none; transition:opacity .2s ease; z-index:20}
+.overlay.open{opacity:1; pointer-events:auto}
+.drawer{position:fixed; top:0; right:0; height:100%; width:min(440px,92vw); background:var(--surface); border-left:1px solid var(--border); transform:translateX(100%); transition:transform .24s cubic-bezier(.2,.7,.2,1); z-index:21; padding:22px; overflow:auto}
+.drawer.open{transform:none}
+.drawer h3{margin:0; font-family:var(--font-mono); font-size:16px; font-weight:600; display:flex; align-items:center; gap:8px}
+.drawer .d-desc{color:var(--text-dim); font-size:13.5px; margin:10px 0 18px}
+.drawer .k{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase; color:var(--text-faint); margin:16px 0 8px}
+.srccard{background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:10px 12px; margin-bottom:8px}
+.srccard .h{display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px; font-weight:600; margin-bottom:6px}
+.srccard .p{font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim); word-break:break-all}
+.srccard .rp{font-family:var(--font-mono); font-size:10px; color:var(--text-faint); word-break:break-all; margin-top:3px}
+.sharednote{font-family:var(--font-mono); font-size:10px; color:var(--shared); margin:-2px 0 8px; display:flex; align-items:center; gap:6px}
+.close{position:absolute; top:18px; right:18px}
+.foot{margin-top:30px; font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); text-align:center}
+.foot b{color:var(--warn); font-weight:500}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.reveal{opacity:0; transform:translateY(6px); animation:rise .32s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+
+  <header class="topbar">
+    <div class="brand"><b>harness-manager</b><span class="ctx">/ skills · inventory</span></div>
+    <div class="spacer"></div>
+    <span class="chip lock" title="This tool never writes harness config"><span class="dot"></span>READ-ONLY</span>
+    <span class="gen" id="gen">generated just now</span>
+    <button class="icon-btn" id="theme" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button>
+    <button class="icon-btn" id="refresh" aria-label="Re-fetch inventory (read-only)" title="Re-fetch (read-only)">⟳</button>
+  </header>
+
+  <section class="overview reveal" style="animation-delay:.04s" aria-label="Overview">
+    <div class="panel stats">
+      <div class="stat"><div class="n" id="s-total">—</div><div class="l"><span class="swatch c-shared"></span>logical skills</div></div>
+      <div class="stat"><div class="n" id="s-claude">—</div><div class="l"><span class="swatch c-claude"></span>claude</div></div>
+      <div class="stat"><div class="n" id="s-codex">—</div><div class="l"><span class="swatch c-codex"></span>codex</div></div>
+      <div class="stat"><div class="n" id="s-hermes">—</div><div class="l"><span class="swatch c-hermes"></span>hermes</div></div>
+    </div>
+    <div class="panel setwrap">
+      <div class="sets">
+        <div class="set canonical">
+          <h4><span class="linkpair"><span class="swatch c-claude"></span><span class="swatch c-codex"></span></span> canonical · shared</h4>
+          <div class="cnt" id="set-canon">—</div>
+          <div class="sub">claude ≡ codex (symlinked)</div>
+        </div>
+        <div class="intersect"><div class="op">∩</div><div class="zero" id="set-inter">—</div><div class="disj" id="set-interlabel">disjoint</div></div>
+        <div class="set hermes">
+          <h4><span class="swatch c-hermes"></span> hermes</h4>
+          <div class="cnt" id="set-hermes">—</div>
+          <div class="sub">own library</div>
+        </div>
+      </div>
+      <div>
+        <div class="bar" id="bar" role="img" aria-label="Partition breakdown"></div>
+        <div class="legend">
+          <span><span class="swatch c-shared"></span>shared <b id="lg-shared">—</b></span>
+          <span><span class="swatch c-hermes"></span>hermes-only <b id="lg-hermes">—</b></span>
+          <span><span class="swatch c-claude"></span>canonical-only <b id="lg-canon">—</b></span>
+          <span><span class="swatch" style="background:var(--text-faint)"></span>other <b id="lg-other">—</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="reveal" style="animation-delay:.10s" aria-label="Harness roots">
+    <p class="eyebrow">harness roots</p>
+    <div class="roots" id="roots"></div>
+  </section>
+
+  <section class="reveal" style="animation-delay:.16s" aria-label="Skills">
+    <p class="eyebrow">skills</p>
+    <div class="toolbar">
+      <label class="search"><span aria-hidden="true">⌕</span>
+        <input id="q" type="search" placeholder="filter by name or description…" aria-label="Filter skills by name or description">
+      </label>
+      <div class="filters" role="group" aria-label="Partition filter">
+        <button class="fchip" aria-pressed="true" data-f="all">all <span class="b" id="f-all">0</span></button>
+        <button class="fchip" aria-pressed="false" data-f="shared">shared <span class="b" id="f-shared">0</span></button>
+        <button class="fchip" aria-pressed="false" data-f="hermesOnly">hermes-only <span class="b" id="f-hermes">0</span></button>
+        <button class="fchip" aria-pressed="false" data-f="diag">flagged <span class="b" id="f-diag">0</span></button>
+      </div>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th scope="col">skill</th><th scope="col">description</th>
+          <th scope="col">library</th><th scope="col">partition</th>
+          <th scope="col">presence</th><th scope="col">src</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="tnote" id="tnote"></div>
+    </div>
+    <details class="diag panel" style="margin-top:14px">
+      <summary>⚠ diagnostics <span class="cnt" id="diag-count">0</span> messages</summary>
+      <ul id="diag-list"></ul>
+    </details>
+  </section>
+
+  <p class="foot">prototype · seeded sample data for design review · <b>not</b> live disk data · skills.v1 contract</p>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="d-name" aria-hidden="true">
+  <button class="icon-btn close" id="d-close" aria-label="Close details">✕</button>
+  <h3 id="d-name"></h3>
+  <p class="d-desc" id="d-desc"></p>
+  <div class="k">metadata</div><div id="d-meta" class="srcn"></div>
+  <div class="k">sources</div>
+  <div id="d-sharednote"></div>
+  <div id="d-sources"></div>
+  <div class="k" id="d-diag-k" hidden>diagnostics</div><div id="d-diag"></div>
+</aside>
+
+<script>
+const C=['claude','codex'];
+const mk=(name,desc,lib,part,harn,meta='ok')=>({
+  id:'skill_'+lib+'_'+name, name, description:desc, metadataStatus:meta,
+  library:lib, partition:part, shared:harn.length>1, harnesses:harn,
+  sources:harn.map(h=>({harness:h,
+    path:'~/.'+h+'/skills/'+name,
+    realpath: lib==='hermes' ? '/home/v/.hermes/skills/'+name : '/home/v/git/claude-configs/skills/'+name }))
+});
+const shared=[
+  mk('brainstorming','Refine rough ideas into designs via collaborative questioning.','canonical','shared',C),
+  mk('deep-review','Multi-agent Find/Verify code-review pipeline.','canonical','shared',C),
+  mk('deep-research','Fan-out web research, adversarially verify, synthesize a cited report.','canonical','shared',C),
+  mk('tenx','Three reframing questions to escape the first-pass local maximum.','canonical','shared',C),
+  mk('writing-plans','Detailed TDD implementation plans for zero-context engineers.','canonical','shared',C),
+  mk('executing-plans','Execute an implementation plan task-by-task.','canonical','shared',C),
+  mk('codex-cli','Run the Codex CLI for an independent cross-vendor pass.','canonical','shared',C),
+  mk('frontend-engineer','Production-grade frontend with distinctive design sensibility.','canonical','shared',C),
+  mk('senior-engineer','Architecture decisions and implementation excellence.','canonical','shared',C),
+  mk('systematic-debugging','Four-phase, root-cause-first debugging framework.','canonical','shared',C),
+  mk('test-driven-development','Red-green-refactor; write the test first, watch it fail.','canonical','shared',C),
+  mk('security-review','OWASP / secrets / authz review before deploys.','canonical','shared',C),
+  mk('researcher','Systematic research and option comparison.','canonical','shared',C),
+  mk('product-owner','Own the definition of done; final intent-alignment gate.','canonical','shared',C),
+  mk('continuous-learning','Extract non-obvious discoveries as reusable skills.','canonical','shared',C),
+  mk('using-git-worktrees','Isolate changes in per-task git worktrees.','canonical','shared',C),
+  mk('skill-reviewer','Analyze and improve skill quality and triggering.','canonical','shared',C),
+  mk('playwright-mcp-wsl-chrome-path','Learned: fix Playwright MCP Chrome path on WSL.','canonical','shared',C),
+];
+const hermes=[
+  mk('wrangler','Cloudflare Wrangler build & deploy workflows.','hermes','hermesOnly',['hermes']),
+  mk('durable-objects','Design and use Cloudflare Durable Objects.','hermes','hermesOnly',['hermes']),
+  mk('agents-sdk','Build agents with the Agents SDK.','hermes','hermesOnly',['hermes']),
+  mk('cloudflare-email-service','Email routing & sending on Cloudflare.','hermes','hermesOnly',['hermes']),
+  mk('mcp','Author MCP servers and tools.','hermes','hermesOnly',['hermes']),
+  mk('mlops','ML ops pipelines and deployment.','hermes','hermesOnly',['hermes']),
+  mk('data-science','Data-science exploration workflows.','hermes','hermesOnly',['hermes']),
+  mk('diagramming','Generate architecture diagrams from specs.','hermes','hermesOnly',['hermes']),
+  mk('github','GitHub automation and PR workflows.','hermes','hermesOnly',['hermes']),
+  mk('media','Media generation and processing.','hermes','hermesOnly',['hermes']),
+  mk('devops','Deployment and infrastructure ops.','hermes','hermesOnly',['hermes']),
+  mk('deep-research','Hermes variant of deep-research (different directory).','hermes','hermesOnly',['hermes']),
+  mk('experimental-loader','',('hermes'),'hermesOnly',['hermes'],'malformed'),
+];
+const skills=[...shared,...hermes];
+
+// ---- compute breakdown + diagnostics from seed (self-consistent) ----
+function computeBreakdown(items){
+  const partitions={shared:0,hermesOnly:0,canonicalOnly:0,other:0};
+  const per={claude:0,codex:0,hermes:0};
+  items.forEach(s=>{ partitions[s.partition]=(partitions[s.partition]||0)+1; s.harnesses.forEach(h=>{per[h]++;}); });
+  return {totalLogicalSkills:items.length, perHarnessCount:per, partitions};
+}
+const canonNames=new Set(skills.filter(s=>s.library==='canonical').map(s=>s.name));
+const divergentNames=[...new Set(skills.filter(s=>s.library==='hermes'&&canonNames.has(s.name)).map(s=>s.name))];
+const diagnostics=[];
+skills.filter(s=>s.metadataStatus==='malformed').forEach(s=>diagnostics.push({
+  code:'MALFORMED_FRONTMATTER',
+  message:s.name+': SKILL.md frontmatter is not valid YAML; using directory name as the skill name.',
+  skillIds:[s.id]}));
+divergentNames.forEach(n=>{
+  const ids=skills.filter(s=>s.name===n).map(s=>s.id);
+  diagnostics.push({code:'DIVERGENT_NAME',
+    message:'"'+n+'" exists under canonical and hermes at different realpaths; listed separately, not merged.',
+    skillIds:ids});
+});
+const diagIds=new Set(diagnostics.flatMap(d=>d.skillIds||[]));
+const flagged=s=>s.metadataStatus!=='ok'||diagIds.has(s.id);
+
+const inventory={
+  apiVersion:'skills.v1', generatedAtMs:0,
+  roots:[
+    {harness:'claude',path:'~/.claude/skills',realpath:'/home/v/git/claude-configs/skills',status:'ok'},
+    {harness:'codex', path:'~/.codex/skills', realpath:'/home/v/git/claude-configs/skills',status:'ok'},
+    {harness:'hermes',path:'~/.hermes/skills',realpath:'/home/v/.hermes/skills',status:'ok'},
+  ],
+  skills, breakdown:computeBreakdown(skills), diagnostics,
+};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const LETTER={claude:'C',codex:'X',hermes:'H'};
+let filter='all', query='';
+
+function fmtMeta(m){return m==='ok'?'ok':(m==='malformed'?'malformed — name fell back to directory':'fallback name');}
+function presence(sk){
+  const parts=['claude','codex','hermes'].map(h=>{
+    const on=sk.harnesses.includes(h);
+    return '<span class="pind '+(on?'on '+h:'')+'" aria-hidden="true">'+LETTER[h]+'</span>';
+  });
+  if(sk.harnesses.includes('claude')&&sk.harnesses.includes('codex')) parts.splice(1,0,'<span class="tie" aria-hidden="true"></span>');
+  return '<span class="presence" role="img" aria-label="present in '+sk.harnesses.join(', ')+'">'+parts.join('')+'</span>';
+}
+function render(){
+  const b=inventory.breakdown;
+  $('#s-total').textContent=b.totalLogicalSkills;
+  $('#s-claude').textContent=b.perHarnessCount.claude;
+  $('#s-codex').textContent=b.perHarnessCount.codex;
+  $('#s-hermes').textContent=b.perHarnessCount.hermes;
+  $('#set-canon').textContent=b.partitions.shared;
+  $('#set-hermes').textContent=b.partitions.hermesOnly;
+  $('#set-inter').textContent=divergentNames.length;
+  $('#set-interlabel').textContent=divergentNames.length===0?'disjoint':divergentNames.length+' divergent';
+  const tot=(b.partitions.shared+b.partitions.hermesOnly+b.partitions.canonicalOnly+b.partitions.other)||1;
+  $('#bar').innerHTML=
+    '<i class="b-shared" style="width:'+(b.partitions.shared/tot*100)+'%"></i>'+
+    '<i class="b-hermes" style="width:'+(b.partitions.hermesOnly/tot*100)+'%"></i>'+
+    '<i class="b-canon" style="width:'+(b.partitions.canonicalOnly/tot*100)+'%"></i>'+
+    '<i class="b-other" style="width:'+(b.partitions.other/tot*100)+'%"></i>';
+  $('#lg-shared').textContent=b.partitions.shared;
+  $('#lg-hermes').textContent=b.partitions.hermesOnly;
+  $('#lg-canon').textContent=b.partitions.canonicalOnly;
+  $('#lg-other').textContent=b.partitions.other;
+  $('#roots').innerHTML=inventory.roots.map((r,i)=>{
+    const linked=inventory.roots.filter(x=>x.realpath===r.realpath).length>1;
+    return '<div class="root '+(linked?'linked':'')+'">'+
+      (linked&&i===0?'<span class="linkbadge">same realpath ⇄ shared</span>':'')+
+      '<div class="top"><span class="dotc c-'+r.harness+'"></span><span class="harness">'+r.harness+'</span>'+
+      '<span class="status">●&nbsp;'+r.status+'</span></div>'+
+      '<div class="path">'+esc(r.path)+'</div><div class="real">→ '+esc(r.realpath)+'</div></div>';
+  }).join('');
+  $('#f-all').textContent=skills.length;
+  $('#f-shared').textContent=skills.filter(s=>s.partition==='shared').length;
+  $('#f-hermes').textContent=skills.filter(s=>s.partition==='hermesOnly').length;
+  $('#f-diag').textContent=skills.filter(flagged).length;
+  $('#diag-count').textContent=inventory.diagnostics.length;
+  $('#diag-list').innerHTML=inventory.diagnostics.map(d=>'<li><span class="code">'+d.code+'</span>'+esc(d.message)+'</li>').join('');
+  renderRows();
+}
+function currentList(){
+  let list=skills.filter(s=>{
+    if(filter==='shared') return s.partition==='shared';
+    if(filter==='hermesOnly') return s.partition==='hermesOnly';
+    if(filter==='diag') return flagged(s);
+    return true;
+  });
+  if(query){const q=query.toLowerCase(); list=list.filter(s=>s.name.toLowerCase().includes(q)||(s.description||'').toLowerCase().includes(q));}
+  return list;
+}
+function renderRows(){
+  const list=currentList();
+  if(list.length===0){
+    $('#rows').innerHTML='<tr><td colspan="6"><div class="estate">No skills match the current filter'+(query?' “'+esc(query)+'”':'')+'.<br><button id="clear">clear filters</button></div></td></tr>';
+    $('#tnote').textContent='0 of '+inventory.breakdown.totalLogicalSkills+' logical skills shown.';
+    const c=$('#clear'); if(c) c.onclick=clearFilters;
+    return;
+  }
+  $('#rows').innerHTML=list.map(s=>{
+    const descHtml = s.description
+      ? '<div class="desc" title="'+esc(s.description)+'">'+esc(s.description)+'</div>'
+      : '<div class="desc faint">— no description (fallback name)</div>';
+    return '<tr tabindex="0" data-id="'+s.id+'" role="button" aria-label="'+esc(s.name)+', open details">'+
+      '<td><span class="skname">'+(flagged(s)?'<span class="diagdot" title="has a diagnostic"></span>':'')+esc(s.name)+'</span></td>'+
+      '<td>'+descHtml+'</td>'+
+      '<td><span class="badge lib-'+s.library+'">'+s.library+'</span></td>'+
+      '<td><span class="badge part-'+s.partition+'">'+s.partition+'</span></td>'+
+      '<td>'+presence(s)+'</td>'+
+      '<td><span class="srcn">'+s.sources.length+'</span></td></tr>';
+  }).join('');
+  $('#tnote').textContent='Showing '+list.length+' of '+inventory.breakdown.totalLogicalSkills+' logical skills (seeded sample).';
+  document.querySelectorAll('#rows tr').forEach(tr=>{
+    const open=()=>openDrawer(tr.dataset.id,tr);
+    tr.addEventListener('click',open);
+    tr.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+  });
+}
+function clearFilters(){
+  query=''; filter='all'; $('#q').value='';
+  document.querySelectorAll('.fchip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'?'true':'false'));
+  renderRows();
+}
+
+// ---- drawer with focus trap + restore ----
+let lastTrigger=null;
+const focusables=el=>[...el.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')].filter(n=>!n.hasAttribute('disabled'));
+function openDrawer(id,trigger){
+  const s=skills.find(x=>x.id===id); if(!s)return;
+  lastTrigger=trigger||document.activeElement;
+  $('#d-name').innerHTML=(flagged(s)?'<span class="diagdot"></span>':'')+esc(s.name);
+  $('#d-desc').textContent=s.description||'No description — name fell back to the directory basename.';
+  $('#d-meta').textContent=fmtMeta(s.metadataStatus)+'  ·  library: '+s.library+'  ·  '+s.partition;
+  $('#d-sharednote').innerHTML = s.shared
+    ? '<div class="sharednote">⇄ same realpath across '+s.harnesses.join(' + ')+' — one physical skill</div>' : '';
+  $('#d-sources').innerHTML=s.sources.map(src=>'<div class="srccard">'+
+    '<div class="h"><span class="dotc c-'+src.harness+'"></span>'+src.harness+'</div>'+
+    '<div class="p">'+esc(src.path)+'</div><div class="rp">realpath → '+esc(src.realpath)+'</div></div>').join('');
+  const ds=inventory.diagnostics.filter(d=>(d.skillIds||[]).includes(s.id));
+  $('#d-diag-k').hidden=ds.length===0;
+  $('#d-diag').innerHTML=ds.map(d=>'<div class="srcn" style="color:var(--warn)">'+d.code+': '+esc(d.message)+'</div>').join('');
+  $('#overlay').classList.add('open'); const dr=$('#drawer'); dr.classList.add('open'); dr.setAttribute('aria-hidden','false');
+  $('#wrap').setAttribute('inert',''); $('#d-close').focus();
+}
+function closeDrawer(){
+  const dr=$('#drawer');
+  if(!dr.classList.contains('open')) return;
+  $('#overlay').classList.remove('open'); dr.classList.remove('open'); dr.setAttribute('aria-hidden','true');
+  $('#wrap').removeAttribute('inert');
+  if(lastTrigger&&document.contains(lastTrigger)) lastTrigger.focus();
+}
+$('#drawer').addEventListener('keydown',e=>{
+  if(e.key!=='Tab')return;
+  const f=focusables($('#drawer')); if(!f.length)return;
+  const first=f[0], last=f[f.length-1];
+  if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+});
+
+$('#theme').onclick=()=>{const r=document.documentElement; r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';};
+$('#overlay').onclick=closeDrawer; $('#d-close').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+$('#q').addEventListener('input',e=>{query=e.target.value; renderRows();});
+document.querySelectorAll('.fchip').forEach(c=>c.onclick=()=>{
+  document.querySelectorAll('.fchip').forEach(x=>x.setAttribute('aria-pressed','false'));
+  c.setAttribute('aria-pressed','true'); filter=c.dataset.f; renderRows();
+});
+$('#refresh').onclick=()=>{$('#gen').textContent='generated just now';};
+
+// brief skeleton → data to demonstrate the loading state (fixed widths, deterministic)
+const W=[62,48,74,55,68,44,70,52];
+$('#rows').innerHTML=W.map(w=>'<tr><td colspan="6"><div class="skel" style="width:'+w+'%"></div></td></tr>').join('');
+setTimeout(render,520);
+</script>
+</body>
+</html>
