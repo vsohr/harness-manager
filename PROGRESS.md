@@ -12,8 +12,21 @@ UI design done in-house (control-plane aesthetic): `docs/design/v0-skills-ui.md`
 fixed and **verified** (script parses + render() runs in a DOM stub; counts
 self-consistent; focus-trap/light-tokens/contrast/empty-state addressed).
 
-Next: re-review the revised mockup (close the gate) OR commit docs + start execution
-(Task 1) in a worktree.
+UI re-render gate **PASSED** (Playwright, both themes + drawer/focus-trap + empty
+state, zero JS errors). Docs committed on `main` (a833a76). Build underway in worktree
+`worktrees/v0-skills` (branch `v0-skills`).
+
+## Execution log (v0 plan)
+- [x] **Task 1** — scaffold + frozen `skills.v1` contract (TDD red→green, tsc clean) — `ab79d23`
+- [ ] Task 2 — configurable harness skill roots
+- [ ] Task 3 — SKILL.md frontmatter parser (gray-matter)
+- [ ] Task 4 — recursive scanner + fixtures
+- [ ] Task 5 — identity collapse + breakdown
+- [ ] Task 6 — Fastify /api/skills
+- [ ] Task 7 — placeholder React seam (design target: docs/design/v0-skills-ui.html)
+- [ ] Task 8 — acceptance proof (read-only + breakdown integrity)
+
+Stack resolved on install: vitest 4, typescript 6, @types/node 26.
 
 ## What this is
 A tool to view/manage/sync agent config (skills, MCP, plugins, agents, hooks,
