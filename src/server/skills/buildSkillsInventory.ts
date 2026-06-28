@@ -21,10 +21,9 @@ function rootStatuses(roots: SkillRoots): RootStatus[] {
   return HARNESS_IDS.map((harness) => {
     const path = roots[harness];
     try {
-      if (existsSync(path) && statSync(path).isDirectory()) {
-        return { harness, path, realpath: realpathSync(path), status: 'ok' };
-      }
-      return { harness, path, status: 'missing' };
+      if (!existsSync(path)) return { harness, path, status: 'missing' };
+      if (!statSync(path).isDirectory()) return { harness, path, status: 'error' };
+      return { harness, path, realpath: realpathSync(path), status: 'ok' };
     } catch {
       return { harness, path, status: 'error' };
     }
@@ -79,5 +78,14 @@ export function buildInventoryFromRaw(
 
 /** Scan the configured roots and assemble the full `skills.v1` inventory. */
 export function buildSkillsInventory(roots: SkillRoots, opts: BuildOptions = {}): SkillsInventory {
-  return buildInventoryFromRaw(scanSkillRoots(roots), roots, opts);
+  const now = opts.now ?? Date.now();
+  const { skills: raw, errors } = scanSkillRoots(roots);
+  const inventory = buildInventoryFromRaw(raw, roots, { now });
+  for (const e of errors) {
+    inventory.diagnostics.push({
+      code: 'SCAN_ERROR',
+      message: `${e.harness}: ${e.path} — ${e.reason}`,
+    });
+  }
+  return inventory;
 }

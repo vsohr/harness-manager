@@ -23,7 +23,7 @@ export function readSkillMetadata(skillDir: string): SkillMetadata {
 
   let frontmatter: string | null;
   try {
-    const raw = readFileSync(join(skillDir, 'SKILL.md'), 'utf8');
+    const raw = readFileSync(join(skillDir, 'SKILL.md'), 'utf8').replace(/^﻿/, '');
     frontmatter = FRONTMATTER.exec(raw)?.[1] ?? null;
   } catch {
     return { name: fallbackName, status: 'malformed' };
@@ -42,7 +42,8 @@ export function readSkillMetadata(skillDir: string): SkillMetadata {
 
   const name =
     typeof data.name === 'string' && data.name.trim().length > 0 ? data.name.trim() : null;
-  const description = typeof data.description === 'string' ? data.description.trim() : undefined;
+  const trimmedDesc = typeof data.description === 'string' ? data.description.trim() : '';
+  const description = trimmedDesc.length > 0 ? trimmedDesc : undefined;
 
   if (name === null) {
     return description !== undefined

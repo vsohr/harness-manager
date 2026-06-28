@@ -16,12 +16,9 @@ function libraryFor(harnesses: HarnessId[]): Library {
 }
 
 function partitionFor(harnesses: Set<HarnessId>): Partition {
-  const claude = harnesses.has('claude');
-  const codex = harnesses.has('codex');
-  const hermes = harnesses.has('hermes');
-  if (claude && codex) return 'shared';
-  if (hermes && !claude && !codex) return 'hermesOnly';
-  if ((claude || codex) && !hermes) return 'canonicalOnly';
+  if (harnesses.size > 1) return 'shared'; // one realpath referenced by >1 harness
+  if (harnesses.has('hermes')) return 'hermesOnly';
+  if (harnesses.has('claude') || harnesses.has('codex')) return 'canonicalOnly';
   return 'other';
 }
 
@@ -42,10 +39,14 @@ export function collapseByRealpath(raw: RawSkill[]): Skill[] {
   for (const [realpath, items] of groups) {
     const present = new Set(items.map((i) => i.harness));
     const harnesses = HARNESS_IDS.filter((h) => present.has(h));
-    const sources: SkillSource[] = harnesses.map((h) => {
-      const item = items.find((i) => i.harness === h)!;
-      return { harness: h, path: item.path, realpath: item.realpath };
-    });
+    // one source per raw item (keep every on-disk path), ordered by harness then path
+    const sources: SkillSource[] = items
+      .map((i) => ({ harness: i.harness, path: i.path, realpath: i.realpath }))
+      .sort(
+        (a, b) =>
+          HARNESS_IDS.indexOf(a.harness) - HARNESS_IDS.indexOf(b.harness) ||
+          a.path.localeCompare(b.path),
+      );
     const best = items.find((i) => i.metadata.status === 'ok') ?? items[0]!;
     const id = 'skill_' + createHash('sha256').update(realpath).digest('hex');
 

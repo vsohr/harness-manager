@@ -29,6 +29,21 @@ describe('readSkillMetadata', () => {
     });
   });
 
+  it('parses CRLF frontmatter', () => {
+    const dir = make('crlf', '---\r\nname: crlf\r\ndescription: windows lines\r\n---\r\nbody');
+    expect(readSkillMetadata(dir)).toEqual({ name: 'crlf', description: 'windows lines', status: 'ok' });
+  });
+
+  it('parses frontmatter behind a UTF-8 BOM', () => {
+    const dir = make('bom', '﻿---\nname: bom\n---\nbody');
+    expect(readSkillMetadata(dir)).toEqual({ name: 'bom', status: 'ok' });
+  });
+
+  it('omits a whitespace-only description', () => {
+    const dir = make('ws', '---\nname: ws\ndescription: "   "\n---\n');
+    expect(readSkillMetadata(dir)).toEqual({ name: 'ws', status: 'ok' });
+  });
+
   it('falls back to the directory basename when frontmatter is missing', () => {
     const dir = make('no-front', '# just markdown, no frontmatter');
     expect(readSkillMetadata(dir)).toEqual({ name: 'no-front', status: 'fallback-name' });
